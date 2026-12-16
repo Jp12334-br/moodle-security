@@ -1,0 +1,35 @@
+{{!
+    @template qbank_assessmentimporter/preview
+    Context: title, shared (safe rendered HTML), questions, assets, issues.
+}}
+<section class="mb-4" aria-label="{{#str}} preview, qbank_assessmentimporter {{/str}}">
+    <h2>{{#str}} preview, qbank_assessmentimporter {{/str}}</h2>
+    {{#fallbackcalled}}
+        <p>{{#str}} fallbackcalled, qbank_assessmentimporter {{/str}}</p>
+    {{/fallbackcalled}}
+    {{#title}}<h3>{{title}}</h3>{{/title}}
+    {{#shared}}<div>{{{shared}}}</div>{{/shared}}
+    {{#questions}}
+        <details class="mb-2">
+            <summary>{{label}} · {{score}}</summary>
+            {{{body}}}
+            {{#hasalternatives}}
+                <ul>{{#alternatives}}<li>{{id}} · {{status}}{{{body}}}</li>{{/alternatives}}</ul>
+            {{/hasalternatives}}
+            {{#truth}}<p>{{truth}}</p>{{/truth}}
+            {{> qbank_assessmentimporter/issues }}
+        </details>
+    {{/questions}}
+    {{> qbank_assessmentimporter/issues }}
+    {{#hasassets}}
+        <h3>{{#str}} images, qbank_assessmentimporter {{/str}}</h3>
+        <div class="row row-cols-1 row-cols-md-3">
+            {{#assets}}
+                <figure class="col">
+                    <img src="{{url}}" alt="{{alt}}" class="img-fluid" loading="lazy">
+                    <figcaption><code>{{token}}</code> {{location}} {{status}}</figcaption>
+                </figure>
+            {{/assets}}
+        </div>
+    {{/hasassets}}
+</section>

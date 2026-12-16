@@ -1,0 +1,174 @@
+{{!
+    Course-level SEB card.
+
+    Context:
+      available       - bool  - installer file exists in Moodle
+      downloadurl     - str   - URL to /local/exam_seb/download.php
+      manualurl       - str   - URL to /local/exam_seb/manual.php
+      version         - str   - homologated SEB version string
+      sha256          - str   - SHA-256 hash of the installer
+      canconfigure    - bool  - user has moodle/site:config
+      settingsurl     - str   - admin settings URL
+      devtoggleurl    - str   - developer URL to toggle validation state
+      isvalid         - bool  - user has an active 30-day pass
+      warnsoon        - bool  - pass expires within 5 days
+      expirydate      - str   - formatted expiry date (when valid)
+      verifyurl       - str   - sebs:// URL for the quick-test button
+      revalidateurl   - str   - same URL, used for "revalidate" label context
+      checkstatusurl  - str   - endpoint URL to check validation status
+}}
+<div id="local-exam-seb-course-card" class="card mb-4 local-exam-seb-course-card d-none" role="region"
+    aria-labelledby="local-exam-seb-course-card-title">
+    <div class="card-body">
+
+        {{! ── VALIDATED STATE ──────────────────────────────────────── }}
+        {{#isvalid}}
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+            <div>
+                <h2 id="local-exam-seb-course-card-title" class="h4 mb-1 local-exam-seb-valid-title">
+                    {{#str}} cardtitlevalid, local_exam_seb {{/str}}
+                </h2>
+                {{#expirydate}}
+                <p class="mb-1 text-muted small">
+                    {{#str}} cardvaliduntil, local_exam_seb, {{expirydate}} {{/str}}
+                </p>
+                {{/expirydate}}
+                {{#warnsoon}}
+                <div class="alert alert-warning py-2 mb-0 mt-2">
+                    {{#str}} cardwarnexpiry, local_exam_seb {{/str}}
+                    <a href="{{revalidateurl}}" class="alert-link ms-1" data-action="seb-verify">
+                        {{#str}} cardrevalidate, local_exam_seb {{/str}}
+                    </a>
+                </div>
+                {{/warnsoon}}
+            </div>
+            <div class="flex-shrink-0">
+                {{^warnsoon}}
+                <span class="badge bg-success fs-6 px-3 py-2">
+                    ✓ {{#str}} cardbadgevalid, local_exam_seb {{/str}}
+                </span>
+                {{/warnsoon}}
+                {{#warnsoon}}
+                <a href="{{revalidateurl}}" class="btn btn-warning" data-action="seb-verify">
+                    {{#str}} cardrevalidate, local_exam_seb {{/str}}
+                </a>
+                {{/warnsoon}}
+            </div>
+        </div>
+
+        {{! Verification feedback for revalidation }}
+        <div class="local-exam-seb-verify-feedback d-none mt-3" data-region="seb-verify-feedback">
+            <div class="alert alert-info py-2 px-3 small local-exam-seb-verify-waiting d-none" data-region="seb-verify-waiting">
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                {{#str}} verifywaiting, local_exam_seb {{/str}}
+            </div>
+            <div class="alert alert-warning py-3 px-3 small local-exam-seb-verify-timeout d-none" data-region="seb-verify-timeout">
+                <div class="d-flex align-items-center mb-1 font-weight-bold fw-bold text-danger">
+                    <span class="me-1">⚠️</span> {{#str}} verifytimeouttitle, local_exam_seb {{/str}}
+                </div>
+                <p class="mb-2">
+                    {{#str}} verifytimeoutdesc, local_exam_seb {{/str}}
+                </p>
+                {{#available}}
+                <a class="btn btn-danger btn-sm w-100 mb-2 font-weight-bold fw-bold" href="{{downloadurl}}">
+                    {{#str}} downloadbutton, local_exam_seb {{/str}}
+                </a>
+                {{/available}}
+                <button type="button" class="btn btn-outline-secondary btn-sm w-100" data-action="seb-verify-retry">
+                    {{#str}} verifyretry, local_exam_seb {{/str}}
+                </button>
+            </div>
+        </div>
+        {{/isvalid}}
+
+        {{! ── NOT-VALIDATED STATE ──────────────────────────────────── }}
+        {{^isvalid}}
+        <div class="d-flex flex-column flex-lg-row align-items-lg-start justify-content-between gap-3">
+            <div class="flex-grow-1">
+                <h2 id="local-exam-seb-course-card-title" class="h4 mb-1">
+                    {{#str}} cardtitle, local_exam_seb {{/str}}
+                </h2>
+                <p class="mb-2">{{#str}} carddescription, local_exam_seb {{/str}}</p>
+
+                {{! Step-by-step instructions }}
+                <ol class="mb-0 ps-3 local-exam-seb-instructions">
+                    <li>{{#str}} instructiondownload, local_exam_seb {{/str}}</li>
+                    <li>{{#str}} instructionrun, local_exam_seb {{/str}}</li>
+                    <li>{{#str}} instructioninstall, local_exam_seb {{/str}}</li>
+                    <li>{{#str}} instructionauthorize, local_exam_seb {{/str}}</li>
+                    <li>{{#str}} instructionverify, local_exam_seb {{/str}}</li>
+                </ol>
+
+                {{#version}}
+                <small class="d-block mt-2 text-muted">
+                    {{#str}} homologatedversion, local_exam_seb, {{version}} {{/str}}
+                </small>
+                {{/version}}
+            </div>
+
+            <div class="flex-shrink-0 local-exam-seb-course-actions">
+
+                {{! Primary action: quick test button }}
+                <a class="btn btn-danger btn-lg w-100 mb-3 local-exam-seb-verify-btn" href="{{verifyurl}}" data-action="seb-verify">
+                    {{#str}} cardverifybutton, local_exam_seb {{/str}}
+                </a>
+
+                {{! Verification feedback and 30s timeout alert }}
+                <div class="local-exam-seb-verify-feedback d-none mb-3" data-region="seb-verify-feedback">
+                    <div class="alert alert-info py-2 px-3 small local-exam-seb-verify-waiting d-none" data-region="seb-verify-waiting">
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        {{#str}} verifywaiting, local_exam_seb {{/str}}
+                    </div>
+                    <div class="alert alert-warning py-3 px-3 small local-exam-seb-verify-timeout d-none" data-region="seb-verify-timeout">
+                        <div class="d-flex align-items-center mb-1 font-weight-bold fw-bold text-danger">
+                            <span class="me-1">⚠️</span> {{#str}} verifytimeouttitle, local_exam_seb {{/str}}
+                        </div>
+                        <p class="mb-2">
+                            {{#str}} verifytimeoutdesc, local_exam_seb {{/str}}
+                        </p>
+                        {{#available}}
+                        <a class="btn btn-danger btn-sm w-100 mb-2 font-weight-bold fw-bold" href="{{downloadurl}}">
+                            {{#str}} downloadbutton, local_exam_seb {{/str}}
+                        </a>
+                        {{/available}}
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-100" data-action="seb-verify-retry">
+                            {{#str}} verifyretry, local_exam_seb {{/str}}
+                        </button>
+                    </div>
+                </div>
+
+                <hr class="my-2"/>
+
+                {{! Secondary: download installer }}
+                {{#available}}
+                <a class="btn btn-outline-danger w-100 mb-2" href="{{downloadurl}}">
+                    {{#str}} downloadbutton, local_exam_seb {{/str}}
+                </a>
+                {{/available}}
+                {{^available}}
+                <button class="btn btn-secondary w-100 mb-2" type="button" disabled>
+                    {{#str}} installerunavailable, local_exam_seb {{/str}}
+                </button>
+                {{#canconfigure}}
+                <a class="d-block small mb-2 text-center" href="{{settingsurl}}">
+                    {{#str}} configureinstaller, local_exam_seb {{/str}}
+                </a>
+                {{/canconfigure}}
+                {{/available}}
+
+                {{! Manual PDF link }}
+                <p class="small mt-2 mb-1 local-exam-seb-manual-prompt text-center">
+                    {{#str}} manualprompt, local_exam_seb {{/str}}
+                </p>
+                <a class="btn btn-outline-danger local-exam-seb-manual-link w-100"
+                   href="{{manualurl}}" target="_blank" rel="noopener">
+                    {{#str}} manualbutton, local_exam_seb {{/str}}
+                </a>
+            </div>
+        </div>
+        {{/isvalid}}
+
+        
+
+    </div>
+</div>

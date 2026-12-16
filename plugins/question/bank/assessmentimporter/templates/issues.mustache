@@ -1,0 +1,11 @@
+{{! @template qbank_assessmentimporter/issues }}
+{{#hasissues}}
+    <ul class="alert alert-warning ps-4">
+        {{#issues}}
+            <li>{{message}} {{location}}
+                {{#fragment}}<blockquote class="mb-0">{{fragment}}</blockquote>{{/fragment}}
+                {{#suggestion}}<p class="mb-0">{{suggestion}} {{target}}</p>{{/suggestion}}
+            </li>
+        {{/issues}}
+    </ul>
+{{/hasissues}}

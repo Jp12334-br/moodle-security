@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+**/.env
+**/.env.*
+.tmp
+**/__pycache__
+**/.git
+**/.github
+
+.tls

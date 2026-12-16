@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guia do Moodle Security, do Safe Exam Browser, do proctoring e do Importador Inteligente de Avaliações.">
+  <title>Moodle Security | Documentação do projeto</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182c34;
+      --muted: #465e64;
+      --accent: #006356;
+      --line: #d4e2de;
+      --paper: #fff;
+      --tint: #eef6f3;
+      --navy: #102e30;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 1.25rem; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.7 system-ui, sans-serif; }
+    a { color: var(--accent); text-underline-offset: .18em; }
+    a:hover { text-decoration-thickness: .15em; }
+    a:focus-visible { outline: 3px solid #0d8273; outline-offset: 3px; }
+    .skip { position: absolute; left: .75rem; top: .75rem; transform: translateY(-180%); padding: .5rem 1rem; background: var(--paper); z-index: 2; }
+    .skip:focus { transform: none; }
+    .hero { background: var(--navy); color: #fff; border-bottom: .35rem solid #20a287; }
+    .hero-inner { max-width: 75rem; margin: auto; padding: clamp(2rem, 6vw, 5rem) clamp(1.15rem, 5vw, 3rem); }
+    .hero h1 { margin: 0 0 1rem; font-size: clamp(2.6rem, 7vw, 5.2rem); line-height: .98; letter-spacing: -.055em; }
+    .hero p { color: #d7efea; max-width: 64ch; font-size: clamp(1.05rem, 2vw, 1.25rem); margin: 0; }
+    .version { display: block; margin-top: 1.1rem; color: #a9e5d7; font-size: .9rem; }
+    .layout { display: grid; grid-template-columns: 13.75rem minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); max-width: 75rem; margin: auto; padding: 2rem clamp(1.15rem, 5vw, 3rem) 4rem; }
+    nav { align-self: start; position: sticky; top: 1.25rem; }
+    nav ul { margin: 0; padding: 0 0 0 .85rem; border-left: 2px solid var(--line); list-style: none; }
+    nav a { display: block; padding: .3rem .1rem; font-size: .94rem; }
+    main { min-width: 0; }
+    section { padding-bottom: 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--line); }
+    h2, h3 { line-height: 1.25; }
+    h2 { font-size: clamp(1.65rem, 4vw, 2.35rem); letter-spacing: -.035em; margin: 0 0 1rem; }
+    h3 { font-size: 1.18rem; margin: 1.35rem 0 .55rem; }
+    p { margin: .55rem 0 1rem; }
+    ul, ol { padding-inline-start: 1.4rem; }
+    li + li { margin-top: .35rem; }
+    code { color: #16493e; background: var(--tint); border-radius: .22rem; padding: .07em .3em; overflow-wrap: anywhere; font-size: .9em; }
+    pre { margin: .75rem 0 1.15rem; overflow: auto; padding: 1rem 1.15rem; border-radius: .55rem; background: var(--navy); color: #f0fbf9; line-height: 1.55; }
+    pre code { color: inherit; background: transparent; padding: 0; overflow-wrap: normal; }
+    .callout { padding: .8rem 1.1rem; background: var(--tint); border-left: .25rem solid var(--accent); border-radius: .3rem; }
+    .callout p { margin: .35rem 0; }
+    .flow { display: grid; gap: .5rem; list-style-position: inside; padding: 0; }
+    .flow li { margin: 0; background: var(--tint); border: 1px solid var(--line); border-radius: .4rem; padding: .5rem .75rem; }
+    .table-wrap { overflow: auto; margin: 1rem 0; }
+    table { border-collapse: collapse; width: 100%; min-width: 32rem; }
+    caption { text-align: left; margin-bottom: .45rem; font-weight: 650; }
+    th, td { padding: .65rem .75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead { background: var(--tint); }
+    .small { font-size: .92rem; color: var(--muted); }
+    footer { max-width: 75rem; margin: auto; padding: 0 clamp(1.15rem, 5vw, 3rem) 2rem; }
+    @media (max-width: 47rem) {
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-top: 1.1rem; }
+      nav { position: static; }
+      nav ul { display: flex; flex-wrap: wrap; gap: .1rem .85rem; padding: 0 0 .6rem; border-left: 0; border-bottom: 1px solid var(--line); }
+      nav li { margin: 0; }
+    }
+    @media print {
+      body, .hero, pre { color: #000; background: #fff; }
+      .hero p, .version { color: #222; }
+      .layout { display: block; padding: 1rem 0; }
+      .hero-inner { padding: 1rem 0; }
+      nav, .skip, footer { display: none; }
+      h2, h3 { break-after: avoid; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid #bbb; }
+      table { min-width: 0; }
+      .table-wrap { overflow: visible; }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body id="inicio">
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>Moodle Security</h1>
+      <p>Guia técnico e operacional do ambiente Moodle, da aplicação de provas com Safe Exam Browser e da importação de avaliações existentes.</p>
+      <small class="version">Moodle 5.2.4+ · PHP 8.3 · PostgreSQL 16 · Importador 0.1.1</small>
+    </div>
+  </header>
+  <div class="layout">
+    <nav aria-label="Seções da documentação">
+      <ul>
+        <li><a href="#arquitetura">Arquitetura</a></li>
+        <li><a href="#instalacao">Instalação</a></li>
+        <li><a href="#provas">Aplicação de provas</a></li>
+        <li><a href="#importador">Importação de avaliações</a></li>
+        <li><a href="#api">API e configuração</a></li>
+        <li><a href="#operacao">Operação e privacidade</a></li>
+        <li><a href="#validacao">Validação</a></li>
+        <li><a href="#distribuicao">Distribuição</a></li>
+        <li><a href="#referencias">Referências no projeto</a></li>
+      </ul>
+    </nav>
+    <main id="conteudo" tabindex="-1">
+      <section id="arquitetura">
+        <h2>Arquitetura</h2>
+        <p>O Docker Compose reúne o Moodle, o PostgreSQL, o cron e o motor de interpretação. A imagem Moodle combina Ubuntu 24.04, Apache e PHP 8.3. O diretório <code>public/</code> é a raiz web. O <a href="../moodle/Dockerfile">Dockerfile</a> fixa o código do núcleo no commit que corresponde ao build 20261030.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Serviços e persistência">
+          <table>
+            <caption>Serviços e persistência</caption>
+            <thead><tr><th scope="col">Serviço</th><th scope="col">Responsabilidade</th><th scope="col">Dados e conexão</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>moodle</code></th><td>Instala ou atualiza o Moodle e serve a aplicação e os plugins.</td><td>Usa o volume <code>moodledata</code>, o banco e a rede dedicada ao motor.</td></tr>
+              <tr><th scope="row"><code>database</code></th><td>PostgreSQL 16 para os dados do Moodle.</td><td>Persiste no volume <code>database</code>.</td></tr>
+              <tr><th scope="row"><code>cron</code></th><td>Executa tarefas agendadas depois que o Moodle está saudável.</td><td>Usa a mesma imagem e os dados do Moodle.</td></tr>
+              <tr><th scope="row"><code>assessment-engine</code></th><td>Interpreta texto e PDF por API autenticada.</td><td>Compartilha uma rede dedicada com o Moodle. A porta fica na rede Docker.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><code>proctoring/</code> contém <code>quizaccess_proctoring</code>, a regra de acesso responsável pela pré-verificação, pelo monitoramento configurado e pelos relatórios.</li>
+          <li><code>plugins/local/exam_seb/</code> contém <code>local_exam_seb</code>, que gerencia a preparação, o instalador e o início integrado no SEB.</li>
+          <li><code>plugins/sebsession/</code> contém <code>quizaccess_sebsession</code>, que controla a sessão durante a tentativa.</li>
+          <li><code>plugins/question/bank/assessmentimporter/</code> contém <code>qbank_assessmentimporter</code>. O motor independente fica em <code>services/assessment-engine/</code>.</li>
+        </ul>
+      </section>
+
+      <section id="instalacao">
+        <h2>Instalação no Windows</h2>
+        <p>Abra o Docker Desktop no modo Linux e execute os comandos na raiz do projeto. O inicializador gera as credenciais na primeira execução e reutiliza o <code>.env</code> existente nas demais.</p>
+        <pre tabindex="0" aria-label="Comandos de instalação em PowerShell"><code>powershell -ExecutionPolicy Bypass -File ./scripts/init.ps1
+powershell -ExecutionPolicy Bypass -File ./scripts/setup-https.ps1</code></pre>
+        <p>Se o importador ainda estiver sem segredo configurado, gere um para esta sessão do PowerShell. Instalações que já configuram o segredo no <code>.env</code> podem seguir direto para a inicialização do Compose.</p>
+        <pre tabindex="0" aria-label="Configuração inicial do segredo do importador"><code>$env:ASSESSMENT_TOKEN = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')</code></pre>
+        <pre tabindex="0" aria-label="Inicialização do Docker Compose"><code>docker compose config --quiet
+docker compose up -d --build --wait
+docker compose ps</code></pre>
+        <p>Abra <a href="https://localhost:8443/login/index.php">o Moodle em localhost:8443</a> e entre com a conta administrativa configurada localmente. Confirme a confiança no certificado local quando o Windows solicitar. Se configurou o segredo apenas no PowerShell, mantenha-o no <code>.env</code> local para reutilizá-lo em futuras sessões.</p>
+        <h3>Disponibilizar o instalador do SEB</h3>
+        <pre tabindex="0" aria-label="Importação do instalador do SEB"><code>powershell -ExecutionPolicy Bypass -File ./scripts/install-seb.ps1</code></pre>
+        <p>O script verifica o tamanho e o SHA-256 do pacote e o importa no Moodle. O parâmetro <code>-File</code> permite indicar um instalador já baixado. A instalação no computador do aluno é uma etapa separada.</p>
+      </section>
+
+      <section id="provas">
+        <h2>Aplicação de provas</h2>
+        <h3>Safe Exam Browser</h3>
+        <ol>
+          <li>No questionário, selecione a exigência de SEB com o modelo gerenciado.</li>
+          <li>O aluno baixa o instalador pelo curso, instala o SEB no Windows e executa o <strong>Teste Rápido</strong>.</li>
+          <li>O aluno inicia a avaliação pelo botão do curso. O Moodle abre uma sessão integrada no SEB por meio de um vínculo temporário e de uso único.</li>
+          <li>Ao finalizar, o aluno confirma o envio da tentativa. A página de resumo permite conferir as respostas antes da entrega.</li>
+        </ol>
+        <p>A preparação tem validade de 30 dias. Fechar ou recarregar uma tentativa sujeita ao controle de sessão pode encerrá-la. O Moodle aplica o limite de tentativas do questionário.</p>
+        <h3>Proctoring</h3>
+        <p>Configure o monitoramento em <strong>Editar configurações → Restrições extras nas tentativas → Proctoring</strong>. Habilite câmera, captura de documento e detecção de objetos conforme a política da avaliação. O professor consulta o relatório do plugin e avalia as ocorrências registradas.</p>
+        <p><a href="avaliacao-e-proctoring.md">Passo a passo para criar a prova e consultar o boletim de objetos</a></p>
+        <p class="small">Guias detalhados para o <a href="seb.md">Safe Exam Browser</a> e a <a href="proctoring-preflight.md">pré-verificação do proctoring</a>.</p>
+      </section>
+
+      <section id="importador">
+        <h2>Importação de avaliações</h2>
+        <p>Abra o questionário como professor e clique em <strong>Exportar prova</strong>. O botão também aparece na aba de questões, nas configurações da atividade existente e na tela de preparação do Safe Exam Browser. O Moodle baixa um XML com as questões fixas, suas notas e os gabaritos.</p>
+        <p>O Intelligent Assessment Importer interpreta avaliações existentes em português brasileiro ou inglês. Aceita texto colado e PDF multipágina com camada de texto. Suporta escolha simples, escolha múltipla, verdadeiro ou falso e questões discursivas.</p>
+        <ol class="flow" aria-label="Fluxo de importação">
+          <li><strong>Enviar.</strong> Abra um banco de questões do curso, selecione <strong>Importador inteligente de avaliações</strong> e forneça o texto ou o PDF.</li>
+          <li><strong>Interpretar.</strong> O motor extrai conteúdo e imagens, reconstrói a ordem de leitura e associa gabaritos, pontuações e referências por regras.</li>
+          <li><strong>Revisar.</strong> Confira enunciados, tipos, alternativas, gabaritos, notas e imagens. Posicione cada imagem pendente ou descarte-a explicitamente.</li>
+          <li><strong>Exportar ou importar.</strong> Selecione a categoria e baixe o Moodle XML ou aprove a gravação. A criação de um questionário oculto é opcional. A publicação é feita pelo professor no Moodle.</li>
+        </ol>
+        <p>Pontuações ausentes recebem zero. Questões objetivas sem gabarito exigem revisão do professor. Imagens vetoriais podem ser renderizadas em recortes, e o motor sinaliza posições incertas. PDFs digitalizados exigem transcrição nesta versão.</p>
+        <div class="callout">
+          <p>O processamento por regras funciona sem provedor de IA. Com configuração administrativa e autorização do professor, o motor pode enviar trechos ambíguos e contexto limitado ao Ollama ou a uma API compatível com OpenAI. A interface apresenta as classificações e referências sugeridas para decisão humana.</p>
+        </div>
+        <p class="small">Consulte a <a href="assessment-importer/parsing-pipeline.md">sequência de interpretação</a>, o <a href="assessment-importer/pattern-catalog.md">catálogo de padrões</a> e as <a href="assessment-importer/rendering.md">regras de renderização e importação</a>.</p>
+      </section>
+
+      <section id="api">
+        <h2>API e configuração do motor</h2>
+        <p>No Compose, o Moodle fala com <code>http://assessment-engine:8080</code>. Configure o mesmo <code>ASSESSMENT_TOKEN</code> nos dois serviços. Em implantações independentes, defina também <code>ASSESSMENT_ENGINE_URL</code> ou a URL administrativa do plugin e use HTTPS quando o tráfego sair da rede privada.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Endpoints do motor">
+          <table>
+            <caption>Endpoints do motor</caption>
+            <thead><tr><th scope="col">Endpoint</th><th scope="col">Contrato</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>GET /health</code></th><td>Retorna o estado usado pela verificação de saúde do contêiner.</td></tr>
+              <tr><th scope="row"><code>POST /v1/interpret</code></th><td>Requer <code>Authorization: Bearer &lt;token&gt;</code>. Envie JSON com <code>text</code> ou <code>pdf</code> em Base64, podendo incluir <code>title</code>, <code>language</code> e <code>allow_fallback</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <pre tabindex="0" aria-label="Exemplo de corpo JSON"><code>{
+  "text": "Questão 1: Explique a função da memória RAM.",
+  "language": "pt_br",
+  "allow_fallback": false
+}</code></pre>
+        <p>A resposta usa o esquema <code>1.0.0</code> e inclui questões, blocos de conteúdo, imagens, origem, avisos e métricas. Os padrões de configuração incluem 100.000 caracteres, 5.000.000 bytes por PDF, 20 páginas, 30 imagens, 4.000.000 bytes de imagens, 1.500.000 pixels por imagem e 25 segundos para extração do PDF. Limites do Moodle e do PHP também se aplicam ao envio.</p>
+        <p class="small"><a href="assessment-importer/api.md">Contrato HTTP</a> · <a href="assessment-importer/data-contract.md">Modelo de dados</a> · <a href="assessment-importer/configuration.md">Variáveis e limites</a> · <a href="assessment-importer/llm-fallback.md">Provedores de IA</a></p>
+      </section>
+
+      <section id="operacao">
+        <h2>Operação e privacidade</h2>
+        <pre tabindex="0" aria-label="Comandos de operação"><code>docker compose ps
+docker compose logs --tail 100 moodle assessment-engine
+docker compose exec --user www-data moodle php /var/www/html/admin/cli/checks.php
+docker compose stop assessment-engine
+docker compose stop</code></pre>
+        <ul>
+          <li>O Moodle continua disponível com o motor desligado. A interpretação de novos documentos depende do serviço.</li>
+          <li>Use <code>docker compose stop</code> para parar a pilha preservando os volumes. Faça backup conjunto de <code>database</code> e <code>moodledata</code> antes de atualizar. Guarde as configurações e certificados de forma protegida.</li>
+          <li>O importador verifica sessão, permissões e categoria. Os rascunhos têm validade funcional de quatro horas e os arquivos temporários são gerenciados pelo Moodle.</li>
+          <li>Proteja o <code>.env</code> e a chave do certificado. Defina as permissões e a retenção das capturas do proctoring conforme a política da organização.</li>
+        </ul>
+        <p class="small"><a href="assessment-importer/security.md">Segurança e privacidade do importador</a> · <a href="analise.md">Análise técnica do ambiente</a></p>
+      </section>
+
+      <section id="validacao">
+        <h2>Validação e limites</h2>
+        <ul>
+          <li><strong>Motor.</strong> 31 testes Python passaram com fixtures sintéticas e chamadas de IA simuladas.</li>
+          <li><strong>Moodle.</strong> O lint PHP e o teste HTTP de ponta a ponta passaram em uma instalação isolada. O teste cobriu permissões, aprovação explícita, XML, importação de texto e PDF, imagens, pontuação zero e questionário oculto. Também confirmou o funcionamento do Moodle durante a indisponibilidade do motor.</li>
+          <li><strong>SEB e proctoring.</strong> As verificações existentes passaram na configuração padrão. O funcionamento da webcam física e do quiosque Windows exige validação no equipamento.</li>
+          <li><strong>Pendências.</strong> A execução do PHPUnit foi interrompida por falta de espaço no host. MySQL/MariaDB, acessibilidade formal, OCR, DOCX e IA multimodal seguem no planejamento.</li>
+        </ul>
+        <pre tabindex="0" aria-label="Comandos para executar os testes do motor"><code>py -3.12 -m pip install -e "./services/assessment-engine[test]"
+py -3.12 -m pytest -q services/assessment-engine</code></pre>
+        <p class="small"><a href="../tests/assessment-importer/README.md">Teste integrado do importador</a> · <a href="assessment-importer/testing.md">Testes e métricas</a> · <a href="validacao.md">Histórico de validação</a></p>
+      </section>
+
+      <section id="distribuicao">
+        <h2>Distribuição e manutenção</h2>
+        <p>O plugin e o motor têm versionamento independente e podem ser empacotados como dois ZIPs de código-fonte. O plugin usa GNU GPL v3 ou posterior. O motor inclui avisos de licenças das dependências.</p>
+        <pre tabindex="0" aria-label="Comando de empacotamento"><code>py -3.12 scripts/package-assessment.py .tmp/assessment-release</code></pre>
+        <p>Use um diretório de saída novo se os ZIPs já existirem. Antes de uma submissão ao Moodle Marketplace, confira os requisitos para serviços externos, verifique a instalação a partir do ZIP e complete os testes de compatibilidade e acessibilidade.</p>
+        <p class="small"><a href="assessment-importer/versioning.md">Versionamento</a> · <a href="assessment-importer/publishing.md">Preparação para publicação</a> · <a href="../services/assessment-engine/THIRD_PARTY.md">Licenças de terceiros</a></p>
+      </section>
+
+      <section id="referencias">
+        <h2>Referências no projeto</h2>
+        <ul>
+          <li><a href="../README.md">README do Moodle Security</a></li>
+          <li><a href="../compose.yaml">Configuração Docker Compose</a></li>
+          <li><a href="assessment-importer/architecture.md">Arquitetura do importador</a> e <a href="assessment-importer/requirements.md">cobertura dos requisitos</a></li>
+          <li><a href="../plugins/question/bank/assessmentimporter/README.md">Instalação independente do plugin</a> e <a href="../services/assessment-engine/README.md">execução independente do motor</a></li>
+          <li><a href="assessment-importer/roadmap.md">Roadmap do importador</a> e <a href="../AGENTS.md">convenções de desenvolvimento</a></li>
+        </ul>
+      </section>
+    </main>
+  </div>
+  <footer><a href="#inicio">Voltar ao início</a></footer>
+</body>
+</html>

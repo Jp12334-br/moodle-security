@@ -1,0 +1,104 @@
+name: moodle_security
+x-moodle-env: &moodle-env
+  MOODLE_DB_HOST: database
+  MOODLE_DB_NAME: moodle
+  MOODLE_DB_USER: moodle
+  MOODLE_DB_PASSWORD: ${MOODLE_DB_PASSWORD:?Run ./scripts/init.ps1 first}
+  MOODLE_URL: ${MOODLE_URL:-https://localhost:8443}
+  MOODLE_SSL_PROXY: ${MOODLE_SSL_PROXY:-false}
+
+services:
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: moodle
+      POSTGRES_USER: moodle
+      POSTGRES_PASSWORD: ${MOODLE_DB_PASSWORD:?Run ./scripts/init.ps1 first}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moodle -d moodle"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  moodle:
+    image: moodle-security:local
+    build:
+      context: .
+      dockerfile: moodle/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8088}:80"
+      - "127.0.0.1:${HTTPS_PORT:-8443}:${HTTPS_PORT:-8443}"
+    environment:
+      <<: *moodle-env
+      HTTP_PORT: ${HTTP_PORT:-8088}
+      HTTPS_PORT: ${HTTPS_PORT:-8443}
+      MOODLE_ADMIN_USER: ${MOODLE_ADMIN_USER:-admin}
+      MOODLE_ADMIN_PASSWORD: ${MOODLE_ADMIN_PASSWORD:?Run ./scripts/init.ps1 first}
+      MOODLE_ADMIN_EMAIL: ${MOODLE_ADMIN_EMAIL:-admin@example.invalid}
+      MOODLE_SITE_FULLNAME: Moodle Security
+      MOODLE_SITE_SHORTNAME: Moodle Security
+      ASSESSMENT_ENGINE_URL: http://assessment-engine:8080
+      ASSESSMENT_TOKEN: ${ASSESSMENT_TOKEN:-}
+    networks: [default, assessment]
+    volumes:
+      - moodledata:/var/www/moodledata
+      - ./.tls:/run/moodle-tls:ro
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /run/moodle-ready && curl -fsS -o /dev/null https://localhost:$${HTTPS_PORT}/login/index.php"]
+      interval: 10s
+      timeout: 10s
+      retries: 90
+      start_period: 60s
+
+  assessment-engine:
+    build: ./services/assessment-engine
+    restart: unless-stopped
+    networks: [assessment]
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: 2
+    pids_limit: 64
+    environment:
+      ASSESSMENT_TOKEN: ${ASSESSMENT_TOKEN:-}
+      ASSESSMENT_MAX_PDF: ${ASSESSMENT_MAX_PDF:-5000000}
+      ASSESSMENT_MAX_TEXT: ${ASSESSMENT_MAX_TEXT:-100000}
+      ASSESSMENT_MAX_PAGES: ${ASSESSMENT_MAX_PAGES:-20}
+      ASSESSMENT_MAX_IMAGES: ${ASSESSMENT_MAX_IMAGES:-30}
+      ASSESSMENT_MAX_ASSET_BYTES: ${ASSESSMENT_MAX_ASSET_BYTES:-4000000}
+      ASSESSMENT_MAX_PIXELS: ${ASSESSMENT_MAX_PIXELS:-1500000}
+      ASSESSMENT_TIMEOUT: ${ASSESSMENT_TIMEOUT:-25}
+      ASSESSMENT_AI_PROVIDER: ${ASSESSMENT_AI_PROVIDER:-}
+      ASSESSMENT_AI_URL: ${ASSESSMENT_AI_URL:-}
+      ASSESSMENT_AI_MODEL: ${ASSESSMENT_AI_MODEL:-}
+      ASSESSMENT_AI_KEY: ${ASSESSMENT_AI_KEY:-}
+
+  cron:
+    image: moodle-security:local
+    restart: unless-stopped
+    user: www-data
+    environment: *moodle-env
+    volumes:
+      - moodledata:/var/www/moodledata
+      - ./.tls:/run/moodle-tls:ro
+    depends_on:
+      moodle:
+        condition: service_healthy
+    command: ["sh", "-c", "while true; do php -d curl.cainfo=/run/moodle-tls/ca-bundle.crt -d openssl.cafile=/run/moodle-tls/ca-bundle.crt /var/www/html/admin/cli/cron.php; sleep 60; done"]
+
+volumes:
+  database:
+  moodledata:
+
+networks:
+  assessment:

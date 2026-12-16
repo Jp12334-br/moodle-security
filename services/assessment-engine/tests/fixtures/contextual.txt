@@ -1,0 +1,11 @@
+Avaliação de informática
+Questão 1 — Qual é a função da memória RAM?
+A) Armazenar dados temporariamente.
+b) Processar instruções.
+(C) Armazenar arquivos permanentemente.
+Segunda pergunta: Explique o funcionamento do processador.
+3 - O computador precisa de memória para funcionar. Verdadeiro ou falso?
+Todas valem 1 ponto, exceto a terceira, que vale 4.
+A primeira questão vale 3 pontos.
+A segunda questão vale 5 pontos.
+Gabarito: 1A, 3V.

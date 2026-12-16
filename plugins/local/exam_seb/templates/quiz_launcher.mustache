@@ -1,0 +1,41 @@
+{{!
+    Quiz-page SEB launcher block.
+
+    Context:
+      cardid         - str   - unique element id for the card
+      launchurl      - str   - sebs:// URL to open the quiz in SEB
+}}
+<div id="{{cardid}}" class="local-exam-seb-quiz-launcher mb-4 p-4 text-center rounded shadow-sm"
+    data-cmid="{{cmid}}" data-startattempturl="{{startattempturl}}">
+
+    {{#canmanage}}
+    <div class="text-end mb-3">
+        <a class="btn btn-outline-secondary btn-sm" href="{{attemptsettingsurl}}">
+            {{#str}} configureattempts, local_exam_seb {{/str}}
+        </a>
+    </div>
+    {{/canmanage}}
+
+    {{^closed}}
+    {{#isvalid}}
+    <a class="btn btn-danger btn-lg px-5" href="{{launchurl}}" data-region="seb-external-launch">
+        {{#str}} launchquizbutton, local_exam_seb {{/str}}
+    </a>
+    <button class="btn btn-danger btn-lg px-5 d-none" type="button" data-action="seb-start-exam">
+        {{#str}} startexam, local_exam_seb {{/str}}
+    </button>
+    {{/isvalid}}
+
+    {{^isvalid}}
+    <div class="local-exam-seb-preflight">
+        <h3 class="h5 mb-3">{{#str}} quizlockedtitle, local_exam_seb {{/str}}</h3>
+        <p class="mb-3 text-muted">{{#str}} quizlockeddesc, local_exam_seb {{/str}}</p>
+        <button class="btn btn-danger btn-lg px-5 mb-3 local-exam-seb-verify-btn" type="button" data-action="seb-verify" data-verifyurl="{{verifyurl}}">
+            {{#str}} cardverifybutton, local_exam_seb {{/str}}
+        </button>
+        <dialog data-region="seb-verification-modal"><p>{{#str}} verifywaiting, local_exam_seb {{/str}}</p></dialog>
+        <p class="mb-0"><a href="{{manualurl}}" target="_blank" rel="noopener">{{#str}} manualbutton, local_exam_seb {{/str}}</a></p>
+    </div>
+    {{/isvalid}}
+    {{/closed}}
+</div>

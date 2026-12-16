@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!pyproject.toml
+!LICENSE
+!THIRD_PARTY.md
+!app
+!app/*.py
